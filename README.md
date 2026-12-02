@@ -30,3 +30,12 @@ otherwise part 2 reuses `example1.txt`.
 - `-p 1` / `-p 2` runs a single part.
 - `aoc run -e` runs on the example input and just prints the answer.
 - `aoc test --all` checks every day.
+
+## Pre-commit hook
+
+`.githooks/pre-commit` runs black on staged Python files and then
+`aoc test --all`. Enable it once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```

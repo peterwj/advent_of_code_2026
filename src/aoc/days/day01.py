@@ -1,4 +1,5 @@
 """Day 1: https://adventofcode.com/2026/day/1"""
+
 from collections import defaultdict
 
 EXPECTED = {1: 186276, 2: 193050}

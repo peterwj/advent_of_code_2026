@@ -17,7 +17,10 @@ TEMPLATE = PACKAGE_DIR / "template.py.txt"
 DAY = click.IntRange(1, 25)
 day_argument = click.argument("day", type=DAY, required=False)
 part_option = click.option(
-    "-p", "--part", type=click.Choice(["1", "2"]), help="Only this part (default: both)."
+    "-p",
+    "--part",
+    type=click.Choice(["1", "2"]),
+    help="Only this part (default: both).",
 )
 
 
@@ -41,7 +44,9 @@ def load_day(day: int):
     except ModuleNotFoundError as e:
         if e.name != name:
             raise
-        raise click.ClickException(f"Day {day} doesn't exist. Create it with `aoc new {day}`.")
+        raise click.ClickException(
+            f"Day {day} doesn't exist. Create it with `aoc new {day}`."
+        )
 
 
 def parts(part: str | None) -> list[int]:
@@ -61,7 +66,9 @@ def read_data(day: int, part: int, example: bool) -> str:
     else:
         path = folder / "input.txt"
     if not path.exists() or not path.read_text().strip():
-        raise click.ClickException(f"{rel(path)} is missing or empty. Paste the puzzle text into it.")
+        raise click.ClickException(
+            f"{rel(path)} is missing or empty. Paste the puzzle text into it."
+        )
     return path.read_text().rstrip("\n")
 
 
@@ -92,7 +99,11 @@ def new(day: int | None):
     days = existing_days()
     if day is None:
         today = datetime.date.today()
-        if (today.year, today.month) == (YEAR, 12) and today.day <= 25 and today.day not in days:
+        if (
+            (today.year, today.month) == (YEAR, 12)
+            and today.day <= 25
+            and today.day not in days
+        ):
             day = today.day
         else:
             day = (days[-1] + 1) if days else 1
@@ -122,7 +133,12 @@ def new(day: int | None):
 @main.command()
 @day_argument
 @part_option
-@click.option("-e", "--example", is_flag=True, help="Use the example input instead of the real one.")
+@click.option(
+    "-e",
+    "--example",
+    is_flag=True,
+    help="Use the example input instead of the real one.",
+)
 def run(day: int | None, part: str | None, example: bool):
     """Print the answers for DAY using your puzzle input."""
     day = resolve_day(day)
@@ -133,7 +149,10 @@ def run(day: int | None, part: str | None, example: bool):
         if answer is None:
             click.echo(f"{label}: " + click.style("not implemented", dim=True))
         else:
-            click.echo(f"{label}: {click.style(str(answer), fg='cyan')}  " + click.style(f"({fmt_time(elapsed)})", dim=True))
+            click.echo(
+                f"{label}: {click.style(str(answer), fg='cyan')}  "
+                + click.style(f"({fmt_time(elapsed)})", dim=True)
+            )
 
 
 @main.command()
@@ -151,13 +170,23 @@ def test(ctx, day: int | None, part: str | None, all_days: bool):
             label = f"Day {d} part {p}"
             expected = module.EXPECTED.get(p)
             if expected is None:
-                click.echo(click.style("SKIP", fg="yellow") + f"  {label}: no expected answer set")
+                click.echo(
+                    click.style("SKIP", fg="yellow")
+                    + f"  {label}: no expected answer set"
+                )
                 continue
             answer, elapsed = solve(module, p, read_data(d, p, example=True))
             if str(answer) == str(expected):
-                click.echo(click.style("PASS", fg="green") + f"  {label}: {answer}  " + click.style(f"({fmt_time(elapsed)})", dim=True))
+                click.echo(
+                    click.style("PASS", fg="green")
+                    + f"  {label}: {answer}  "
+                    + click.style(f"({fmt_time(elapsed)})", dim=True)
+                )
             else:
                 failed = True
-                click.echo(click.style("FAIL", fg="red") + f"  {label}: expected {expected}, got {answer}")
+                click.echo(
+                    click.style("FAIL", fg="red")
+                    + f"  {label}: expected {expected}, got {answer}"
+                )
     if failed:
         ctx.exit(1)
