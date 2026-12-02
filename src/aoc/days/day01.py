@@ -10,7 +10,7 @@ def parse(data: str):
 
 
 def part1(data: str):
-    histogram = defaultdict(int)
+    histogram: defaultdict[int, int] = defaultdict(int)
     for x in parse(data):
         histogram[x] += 1
     pairs = sorted(histogram.items(), key=lambda x: -x[1])
@@ -22,7 +22,7 @@ def part1(data: str):
 
 
 def part2(data: str):
-    histogram = defaultdict(int)
+    histogram: defaultdict[int, int] = defaultdict(int)
     for x in parse(data):
         histogram[x] += 1
     pairs = sorted(histogram.items(), key=lambda x: x[1])
