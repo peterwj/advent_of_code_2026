@@ -2,8 +2,6 @@
 
 from collections import defaultdict
 
-EXPECTED = {1: 186276, 2: 193050}
-
 
 def parse(data: str):
     return [int(x) for x in data.splitlines()]

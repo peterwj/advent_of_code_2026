@@ -2,6 +2,8 @@
 
 import datetime
 import importlib
+import os
+import sys
 import time
 from pathlib import Path
 
@@ -12,7 +14,9 @@ PACKAGE_DIR = Path(__file__).resolve().parent
 ROOT = PACKAGE_DIR.parents[1]
 DAYS_DIR = PACKAGE_DIR / "days"
 DATA_DIR = ROOT / "data"
+TESTS_DIR = ROOT / "tests"
 TEMPLATE = PACKAGE_DIR / "template.py.txt"
+TEST_TEMPLATE = PACKAGE_DIR / "test_template.py.txt"
 
 DAY = click.IntRange(1, 25)
 day_argument = click.argument("day", type=DAY, required=False)
@@ -57,17 +61,11 @@ def rel(path: Path) -> str:
     return str(path.relative_to(ROOT))
 
 
-def read_data(day: int, part: int, example: bool) -> str:
-    folder = DATA_DIR / f"day{day:02}"
-    if example:
-        path = folder / f"example{part}.txt"
-        if part == 2 and not (path.exists() and path.read_text().strip()):
-            path = folder / "example1.txt"
-    else:
-        path = folder / "input.txt"
+def read_input(day: int) -> str:
+    path = DATA_DIR / f"day{day:02}" / "input.txt"
     if not path.exists() or not path.read_text().strip():
         raise click.ClickException(
-            f"{rel(path)} is missing or empty. Paste the puzzle text into it."
+            f"{rel(path)} is missing or empty. Paste your puzzle input into it."
         )
     return path.read_text().rstrip("\n")
 
@@ -114,15 +112,18 @@ def new(day: int | None):
     if module_path.exists():
         raise click.ClickException(f"{rel(module_path)} already exists.")
 
+    test_path = TESTS_DIR / f"test_day{day:02}.py"
+    input_path = DATA_DIR / f"day{day:02}" / "input.txt"
     module_path.write_text(TEMPLATE.read_text().format(day=day, year=YEAR))
-    folder = DATA_DIR / f"day{day:02}"
-    folder.mkdir(parents=True, exist_ok=True)
     created = [module_path]
-    for name in ("example1.txt", "input.txt"):
-        path = folder / name
+    for path, content in (
+        (test_path, TEST_TEMPLATE.read_text().format(day=day)),
+        (input_path, ""),
+    ):
         if not path.exists():
-            path.touch()
-        created.append(path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+            created.append(path)
 
     click.secho(f"Day {day} ready:", bold=True)
     for path in created:
@@ -133,18 +134,13 @@ def new(day: int | None):
 @main.command()
 @day_argument
 @part_option
-@click.option(
-    "-e",
-    "--example",
-    is_flag=True,
-    help="Use the example input instead of the real one.",
-)
-def run(day: int | None, part: str | None, example: bool):
+def run(day: int | None, part: str | None):
     """Print the answers for DAY using your puzzle input."""
     day = resolve_day(day)
     module = load_day(day)
+    data = read_input(day)
     for p in parts(part):
-        answer, elapsed = solve(module, p, read_data(day, p, example))
+        answer, elapsed = solve(module, p, data)
         label = click.style(f"Day {day} part {p}", bold=True)
         if answer is None:
             click.echo(f"{label}: " + click.style("not implemented", dim=True))
@@ -159,34 +155,21 @@ def run(day: int | None, part: str | None, example: bool):
 @day_argument
 @part_option
 @click.option("-a", "--all", "all_days", is_flag=True, help="Test every day.")
-@click.pass_context
-def test(ctx, day: int | None, part: str | None, all_days: bool):
-    """Check DAY against the example input and the EXPECTED answers."""
-    days = existing_days() if all_days else [resolve_day(day)]
-    failed = False
-    for d in days:
-        module = load_day(d)
-        for p in parts(part):
-            label = f"Day {d} part {p}"
-            expected = module.EXPECTED.get(p)
-            if expected is None:
-                click.echo(
-                    click.style("SKIP", fg="yellow")
-                    + f"  {label}: no expected answer set"
-                )
-                continue
-            answer, elapsed = solve(module, p, read_data(d, p, example=True))
-            if str(answer) == str(expected):
-                click.echo(
-                    click.style("PASS", fg="green")
-                    + f"  {label}: {answer}  "
-                    + click.style(f"({fmt_time(elapsed)})", dim=True)
-                )
-            else:
-                failed = True
-                click.echo(
-                    click.style("FAIL", fg="red")
-                    + f"  {label}: expected {expected}, got {answer}"
-                )
-    if failed:
-        ctx.exit(1)
+@click.option("-w", "--watch", is_flag=True, help="Re-run whenever a file changes.")
+def test(day: int | None, part: str | None, all_days: bool, watch: bool):
+    """Run DAY's unit tests (tests/test_dayNN.py) with pytest."""
+    if all_days:
+        target = TESTS_DIR
+    else:
+        target = TESTS_DIR / f"test_day{resolve_day(day):02}.py"
+        if not target.exists():
+            raise click.ClickException(f"{rel(target)} doesn't exist.")
+    pytest_args = [str(target)]
+    if part:
+        pytest_args += ["-k", f"part{part}"]
+    if watch:
+        command = ["-m", "pytest_watcher", str(ROOT), "--now", "--clear", *pytest_args]
+    else:
+        command = ["-m", "pytest", *pytest_args]
+    os.chdir(ROOT)
+    os.execv(sys.executable, [sys.executable, *command])

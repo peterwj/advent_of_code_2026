@@ -3,9 +3,6 @@
 
 from enum import Enum
 from typing import Sequence, List
-EXPECTED = {1: 21, 2: 33}
-
-
 class Waypoint(Enum):
     R = 0
     O = 1
