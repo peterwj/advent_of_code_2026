@@ -1,0 +1,17 @@
+"""Day {day}: https://adventofcode.com/{year}/day/{day}"""
+
+EXPECTED = {{1: None, 2: None}}
+
+
+def parse(data: str):
+    return data.splitlines()
+
+
+def part1(data: str):
+    lines = parse(data)
+    return None
+
+
+def part2(data: str):
+    lines = parse(data)
+    return None
