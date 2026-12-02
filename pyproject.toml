@@ -19,4 +19,5 @@ build-backend = "uv_build"
 dev = [
     "black>=26.10.1",
     "ipython>=9.19.1",
+    "mypy>=2.4.1",
 ]
