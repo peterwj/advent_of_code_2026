@@ -4,9 +4,9 @@ cd "$(git rev-parse --show-toplevel)"
 
 files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.py')
 if [ -n "$files" ]; then
-    if ! echo "$files" | xargs uv run --quiet black --check --quiet 2>/dev/null; then
-        echo "$files" | xargs uv run --quiet black --quiet
-        echo "black reformatted staged files. Review, 'git add' them, and commit again."
+    if ! echo "$files" | xargs uv run --quiet ruff format --check --quiet >/dev/null 2>&1; then
+        echo "$files" | xargs uv run --quiet ruff format --quiet
+        echo "ruff reformatted staged files. Review, 'git add' them, and commit again."
         exit 1
     fi
 fi

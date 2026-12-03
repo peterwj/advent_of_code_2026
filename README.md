@@ -45,7 +45,7 @@ uv run aoc run          # run on your real input
 
 ## Pre-commit hook
 
-`.githooks/pre-commit` runs black on staged Python files and then
+`.githooks/pre-commit` runs `ruff format` on staged Python files and then
 `aoc test --all`. Enable it once per clone:
 
 ```sh
