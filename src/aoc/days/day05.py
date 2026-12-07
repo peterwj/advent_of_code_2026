@@ -9,9 +9,16 @@ from itertools import product
 class Opcode(ABC):
     """A button on the device; pressing it transforms the displayed value."""
 
-    @abstractmethod
     def apply(self, value: int) -> int:
         """Return the displayed value after pressing this button."""
+        new_value = self._apply(value)
+        if new_value > 9999:
+            return value
+        return new_value
+
+    @abstractmethod
+    def _apply(self, value: int) -> int:
+        """This button's own transformation of the displayed value."""
 
     @classmethod
     def parse(cls, text: str) -> "Opcode":
@@ -36,7 +43,7 @@ class Append(Opcode):
 
     digits: int
 
-    def apply(self, value: int) -> int:
+    def _apply(self, value: int) -> int:
         return value * 10 + self.digits
 
 
@@ -46,7 +53,7 @@ class Multiply(Opcode):
 
     factor: int
 
-    def apply(self, value: int) -> int:
+    def _apply(self, value: int) -> int:
         return value * self.factor
 
 
@@ -56,7 +63,7 @@ class Divide(Opcode):
 
     divisor: int
 
-    def apply(self, value: int) -> int:
+    def _apply(self, value: int) -> int:
         return value // self.divisor
 
 
@@ -72,7 +79,7 @@ class Replace(Opcode):
         parts = [t.replace("[", "").replace("]", "") for t in text.split("->")]
         return cls((parts[0]), (parts[1]))
 
-    def apply(self, value: int) -> int:
+    def _apply(self, value: int) -> int:
         value_s = str(value)
         chars = [self.new if c == self.old else c for c in value_s]
         return int("".join(chars))
@@ -82,7 +89,7 @@ class Replace(Opcode):
 class Octal(Opcode):
     """[oct]: replace the value with the digits of its octal representation."""
 
-    def apply(self, value: int) -> int:
+    def _apply(self, value: int) -> int:
         return int(oct(value)[2:])
 
 
@@ -90,7 +97,7 @@ class Octal(Opcode):
 class Backspace(Opcode):
     """[bksp]: remove the rightmost digit (a one-digit value becomes 0)."""
 
-    def apply(self, value: int) -> int:
+    def _apply(self, value: int) -> int:
         return value // 10
 
 
@@ -115,5 +122,18 @@ def part1(data: str):
 
 
 def part2(data: str):
-    lines = parse(data)
-    return None
+    buttons = parse(data)
+
+    # this time, rather than generating all combinations, we'll do a
+    # breadth-first search.
+    queue = [0]
+    visited = {0}
+    while len(queue) > 0:
+        value = queue.pop(0)
+        for button in buttons:
+            new_value = button.apply(value)
+            if new_value in visited:
+                continue
+            visited.add(new_value)
+            queue.append(new_value)
+    return sum(visited)

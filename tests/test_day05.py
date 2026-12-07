@@ -6,7 +6,7 @@ EXAMPLE = """[9] [*9] [/2] [1->9] [oct] [bksp]
 """
 
 PART1 = [(EXAMPLE, 4268)]
-PART2 = [(EXAMPLE, None)]
+PART2 = [(EXAMPLE, 35332647)]
 
 
 @pytest.mark.parametrize("data, expected", PART1)
