@@ -41,4 +41,5 @@ def part1(data: str) -> int:
 
 
 def part2(data: str) -> int:
-    raise NotImplementedError
+    barcode = "".join([d.strip() for d in data.splitlines()])
+    return ops_for_barcode(barcode)
