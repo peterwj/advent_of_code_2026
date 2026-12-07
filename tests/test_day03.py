@@ -2,7 +2,7 @@ import pytest
 
 from aoc.days.day03 import part1, part2
 
-MAPS_BY_SQUARE_COUNT = {
+PART1_MAPS = {
     1: [
         """
 #...#
@@ -84,12 +84,92 @@ MAPS_BY_SQUARE_COUNT = {
     ],
 }
 
-PART1 = [
-    pytest.param(grid, count, id=f"{count}-squares-{i}")
-    for count, grids in MAPS_BY_SQUARE_COUNT.items()
-    for i, grid in enumerate(grids, start=1)
-]
-PART2: list = []
+PART2_MAPS = {
+    1: [
+        """
+#...#
+.....
+.....
+.....
+#...#
+""",
+        """
+.#...
+....#
+.....
+#....
+...#.
+""",
+        """
+..#..
+.....
+#...#
+.....
+..#..
+""",
+        """
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+""",
+    ],
+    6: [
+        """
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+""",
+        """
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+""",
+    ],
+    5: [
+        """
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+""",
+    ],
+    196: [
+        """
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+""",
+    ],
+}
+
+
+def cases(maps_by_square_count):
+    return [
+        pytest.param(grid, count, id=f"{count}-squares-{i}")
+        for count, grids in maps_by_square_count.items()
+        for i, grid in enumerate(grids, start=1)
+    ]
+
+
+PART1 = cases(PART1_MAPS)
+PART2 = cases(PART2_MAPS)
 
 
 @pytest.mark.parametrize("data, expected", PART1)

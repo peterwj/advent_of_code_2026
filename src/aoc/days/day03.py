@@ -46,6 +46,39 @@ def part1(data: str):
 
 
 def part2(data: str):
+
+    grid = Grid.from_string(data)
+    result = set()
+    for i in range(len(grid.cells)):
+        for j in range(len(grid.cells[0])):
+            for x in range(0, len(grid.cells)):
+                for y in range(0, len(grid.cells)):
+                    if x == 0 and y == 0:
+                        continue
+                    try:
+                        if i - y < 0 or i + x - y < 0:
+                            continue
+                        if all(
+                            [
+                                grid.cells[i][j],
+                                grid.cells[i + x][j + y],
+                                grid.cells[i - y][j + x],
+                                grid.cells[i + x - y][j + y + x],
+                            ]
+                        ):
+                            coordinates = frozenset(
+                                [
+                                    (i, j),
+                                    (i + x, j + y),
+                                    (i - y, j + x),
+                                    (i + x - y, j + y + x),
+                                ]
+                            )
+                            result.add(coordinates)
+                    except IndexError:
+                        continue
+    return len(result)
+
     grid = Grid.from_string(data)
     count = 0
     cache = [[0 for _ in row] for row in grid.cells]
